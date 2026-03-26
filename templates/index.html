@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cloud Image Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav>
+    <div class="logo" id="nav-logo" style="transition: opacity 0.2s;">
+      <svg class="logo-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+      Cloud Image Hub
+    </div>
+    <div class="nav-actions" id="nav-auth-state">
+      <!-- Injected via JS -->
+      <button class="btn btn-outline" onclick="openAuthModal('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
+    </div>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal">
+      <button class="close-modal" id="close-modal-btn">&times;</button>
+      <h2 class="modal-title" id="auth-title">Welcome Back</h2>
+      
+      <div id="auth-alert" class="alert hidden"></div>
+
+      <!-- Login Form View -->
+      <form id="login-form">
+        <div class="tabs">
+          <div class="tab active" data-type="email" onclick="switchLoginType('email')">Email</div>
+          <div class="tab" data-type="phone" onclick="switchLoginType('phone')">Phone</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" id="login-identifier-label">Email Address</label>
+          <input type="text" id="login-identifier" name="identifier" class="modern-input" placeholder="Enter your email" required>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input type="password" id="login-password" name="password" class="modern-input" placeholder="Enter password" required>
+        </div>
+        <div style="text-align: right; margin-bottom: 15px; margin-top: -10px;">
+          <a href="#" style="font-size: 13px; color: var(--text-muted); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'" onclick="switchToForgot(event)">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+        <p style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+          Don't have an account? <a href="#" style="color: var(--primary);" onclick="switchToSignup(event)">Sign up</a>
+        </p>
+      </form>
+
+      <!-- Forgot Password Form View -->
+      <form id="forgot-form" class="hidden">
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px; text-align: center;">Enter your email or phone number to reset your password.</p>
+        <div class="input-group">
+          <label class="input-label">Email or Phone Number</label>
+          <input type="text" id="forgot-identifier" class="modern-input" placeholder="Enter your email or phone" required>
+        </div>
+        <div class="input-group">
+          <label class="input-label">New Password</label>
+          <input type="password" id="forgot-password" class="modern-input" placeholder="Create new password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Reset Password</button>
+        <p style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+          Remembered your password? <a href="#" style="color: var(--primary);" onclick="switchToLogin(event)">Sign in</a>
+        </p>
+      </form>
+
+      <!-- Signup Form View -->
+      <form id="signup-form" class="hidden">
+        <div class="input-group">
+          <label class="input-label">Full Name</label>
+          <input type="text" id="signup-name" name="name" class="modern-input" placeholder="John Doe" required>
+        </div>
+        <div class="tabs">
+          <div class="tab active" data-type="email" onclick="switchSignupType('email')">Email</div>
+          <div class="tab" data-type="phone" onclick="switchSignupType('phone')">Phone</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" id="signup-identifier-label">Email Address</label>
+          <input type="text" id="signup-identifier" name="identifier" class="modern-input" placeholder="Enter your email" required>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input type="password" id="signup-password" name="password" class="modern-input" placeholder="Create password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Create Account</button>
+        <p style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+          Already have an account? <a href="#" style="color: var(--primary);" onclick="switchToLogin(event)">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <div class="container" style="flex-direction: column;">
+    
+    <!-- Landing Page View -->
+    <div id="landing-section" style="text-align: center; max-width: 1000px; width: 100%; margin: 60px auto; animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);">
+      <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.3); padding: 8px 16px; border-radius: 30px; color: #c4b5fd; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">
+        <span style="display:block; width:8px; height:8px; background: #a78bfa; border-radius:50%; box-shadow: 0 0 8px #a78bfa;"></span>
+        Cloud Image Hub 2.0
+      </div>
+      
+      <h1 class="hero-title">Transform Your Visuals<br>with Studio Precision</h1>
+      <p class="hero-subtitle">Professional-grade image processing, intelligent batch editing, and stunning dynamic filters. Your complete digital darkroom, powered by the cloud.</p>
+      
+      <div style="display: flex; gap: 16px; justify-content: center; margin-bottom: 60px;">
+        <button class="btn btn-primary" onclick="enterStudio()" style="padding: 16px 36px; font-size: 16px; border-radius: 30px;">
+          Start Processing <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:8px; margin-right:-4px;"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button id="landing-signup-btn" class="btn btn-secondary" onclick="openAuthModal('signup')" style="padding: 16px 36px; font-size: 16px; border-radius: 30px;">Create Account</button>
+      </div>
+
+      <div class="landing-features">
+        <div class="feature-card">
+          <div class="feature-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
+          <h3 class="feature-title">Batch Processing</h3>
+          <p class="feature-desc">Upload up to 100 images at once. Apply identical enhancements, resizes, and formats across your entire workflow instantly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg></div>
+          <h3 class="feature-title">Magic Filters</h3>
+          <p class="feature-desc">From neon invert to dynamic compression and studio portrait enhancements. Achieve professional aesthetics with one click.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+          <h3 class="feature-title">Total Security</h3>
+          <p class="feature-desc">End-to-end cloud processing. Create an account to securely save, track, and manage all your historical enhancements.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Card Container -->
+    <div class="app-card hidden" id="studio-section">
+      
+      <!-- Lock Overlay (when not logged in) -->
+      <div id="auth-overlay">
+        <svg class="locked-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <h3 style="margin-bottom: 10px; font-size: 24px;">Unlock Full Access</h3>
+        <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 15px;">Sign in to process and enhance your images securely.</p>
+        <button class="btn btn-primary" onclick="openAuthModal('login')">Sign In to Continue</button>
+      </div>
+
+      <h1>Studio Quality Filters</h1>
+      <p>Upload an image to apply stunning visual effects instantly.</p>
+
+      <!-- The rest of the app: Upload, Preview, Result -->
+      <main id="app-main">
+        <!-- Error Box -->
+        <div id="error-message" class="alert alert-error hidden"></div>
+
+        <!-- Step 1: Upload -->
+        <div id="upload-section">
+          <div id="drop-area" class="drop-area">
+            <svg class="upload-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <p style="font-size: 16px; font-weight: 500; margin-bottom: 5px;">Drag & Drop up to 100 images</p>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">(Hold Ctrl or Shift to select multiple files when browsing)</p>
+            <label for="fileInput" class="btn btn-secondary">Browse Files</label>
+            <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+          </div>
+        </div>
+
+        <!-- Step 2: Preview -->
+        <div id="preview-section" class="hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <p id="file-count-text" style="color: var(--primary); font-weight: 600; margin: 0;">1 image selected</p>
+            <label for="addMoreInput" class="btn btn-outline" style="padding: 6px 12px; font-size: 13px; cursor: pointer;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: -2px; margin-right: 4px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add More
+            </label>
+            <input type="file" id="addMoreInput" accept="image/*" multiple class="hidden">
+          </div>
+          <div class="image-wrapper"><img id="preview-img" alt="Preview Image" style="max-height: 250px;"></div>
+          
+          <div style="text-align: left; margin-bottom: 25px;">
+            <p style="font-size: 15px; font-weight: 500; margin-bottom: 12px;">Choose a Magic Filter</p>
+            <div class="filter-grid">
+              <label class="radio-label"><input type="radio" name="filter" value="grayscale" checked><span class="radio-btn">B&W Film</span></label>
+              <label class="radio-label"><input type="radio" name="filter" value="blur"><span class="radio-btn">Soft Blur</span></label>
+              <label class="radio-label"><input type="radio" name="filter" value="invert"><span class="radio-btn">Neon Invert</span></label>
+              <label class="radio-label"><input type="radio" name="filter" value="contour"><span class="radio-btn">Edge Tracing</span></label>
+              <label class="radio-label"><input type="radio" name="filter" value="portrait"><span class="radio-btn">Studio Portrait</span></label>
+              <label class="radio-label"><input type="radio" name="filter" value="compress"><span class="radio-btn">Compress</span></label>
+              <label class="radio-label"><input type="radio" name="filter" value="signature"><span class="radio-btn">E-Signature</span></label>
+              <label class="radio-label"><input type="radio" name="filter" value="resize"><span class="radio-btn">Smart Resize</span></label>
+            </div>
+            
+            <div id="resize-dimensions" class="dynamic-input-group hidden" style="display: flex; gap: 10px; align-items: center; justify-content: center;">
+              <input type="number" id="resize-width" placeholder="Width (px)" class="modern-input" min="1" style="width: 120px;">
+              <span style="color: var(--text-muted);">⨯</span>
+              <input type="number" id="resize-height" placeholder="Height (px)" class="modern-input" min="1" style="width: 120px;">
+            </div>
+
+            <div id="signature-input" class="dynamic-input-group hidden">
+              <input type="text" id="signature-text" placeholder="Enter text for E-Signature" class="modern-input">
+            </div>
+
+            <div id="output-format-group" class="dynamic-input-group" style="margin-top: 15px;">
+              <p style="font-size: 14px; margin-bottom: 8px;">Output Format</p>
+              <select id="output-format" class="modern-input" style="width: 150px; background: rgba(0,0,0,0.5); color: white; cursor: pointer;">
+                <option value="original">Keep Original</option>
+                <option value="JPEG">JPEG</option>
+                <option value="PNG">PNG</option>
+                <option value="WEBP">WEBP</option>
+              </select>
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 15px; justify-content: center;">
+            <button id="process-btn" class="btn btn-primary" style="flex: 1;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg> Apply Filter</button>
+            <button id="cancel-preview-btn" class="btn btn-secondary">Discard</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Loading -->
+        <div id="loading" class="hidden" style="padding: 40px 0; text-align: center;">
+          <div class="spinner"></div>
+          <p style="color: var(--text-muted); font-weight: 500; margin-bottom: 15px;">Weaving magic...</p>
+          <div class="progress-container">
+            <div class="progress-bar" id="progress-bar-fill"></div>
+          </div>
+          <p class="progress-text" id="progress-text">Processing 0 / 0</p>
+        </div>
+
+        <!-- Step 4: Result -->
+        <div id="result-section" class="hidden">
+          <h3 style="margin-bottom: 15px;">Masterpieces Ready</h3>
+          <div class="results-grid" id="results-grid"></div>
+          <div style="display: flex; gap: 15px; justify-content: center; margin-top: 25px;">
+            <button id="reset-btn" class="btn btn-primary">Process More</button>
+          </div>
+        </div>
+
+        <!-- Step 5: Dashboard History -->
+        <div id="dashboard-section" class="hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-size: 22px;">My History</h2>
+            <button class="btn btn-outline" onclick="resetTool()">Back to Studio</button>
+          </div>
+          <div id="history-loading" class="spinner hidden" style="margin: 40px auto; border-top-color: var(--primary);"></div>
+          <p id="history-empty" class="hidden" style="color: var(--text-muted); text-align: center; margin: 40px 0;">You haven't processed any images yet!</p>
+          <div class="results-grid" id="history-grid"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Cloud Image Hub.</p>
+  </footer>
+
+  <script>
+    // --- State & Elements ---
+    let currentUser = null;
+    let currentInputTypeSignup = 'email';
+    let currentInputTypeLogin = 'email';
+
+    // Auth Elements
+    const authOverlay = document.getElementById('auth-overlay');
+    const navAuthState = document.getElementById('nav-auth-state');
+    const authModal = document.getElementById('auth-modal');
+    const authTitle = document.getElementById('auth-title');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    const forgotForm = document.getElementById('forgot-form');
+    const authAlert = document.getElementById('auth-alert');
+
+    // Tool Elements
+    const uploadSection = document.getElementById("upload-section");
+    const previewSection = document.getElementById("preview-section");
+    const loadingSection = document.getElementById("loading");
+    const resultSection = document.getElementById("result-section");
+    const dropArea = document.getElementById("drop-area");
+    const fileInput = document.getElementById("fileInput");
+    const previewImg = document.getElementById("preview-img");
+    const resultImg = document.getElementById("result-img");
+    const downloadBtn = document.getElementById("download-btn");
+    const errorMsg = document.getElementById("error-message");
+    const dashboardSection = document.getElementById("dashboard-section");
+    
+    // --- App Routing ---
+    function enterStudio() {
+      document.getElementById('landing-section').classList.add('hidden');
+      document.getElementById('studio-section').classList.remove('hidden');
+      document.getElementById('nav-logo').style.cursor = 'pointer';
+      document.getElementById('nav-logo').addEventListener('click', goHome);
+    }
+    
+    function goHome() {
+      document.getElementById('landing-section').classList.remove('hidden');
+      document.getElementById('studio-section').classList.add('hidden');
+      document.getElementById('nav-logo').style.cursor = 'default';
+      document.getElementById('nav-logo').removeEventListener('click', goHome);
+    }
+
+    // --- Auth Logic ---
+    async function checkAuthStatus() {
+      try {
+        const res = await fetch('/api/auth/status');
+        const data = await res.json();
+        if (data.logged_in) {
+          currentUser = data.user;
+          authOverlay.classList.add('hidden');
+          navAuthState.innerHTML = `
+            <div class="user-profile">
+              <div class="user-avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+              ${currentUser.name}
+            </div>
+            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 13px; margin-right: 8px;" onclick="enterStudio(); showDashboard();">My History</button>
+            <button class="btn btn-outline" style="padding: 6px 12px; font-size: 13px;" onclick="logout()">Sign Out</button>
+          `;
+          let signupBtn = document.getElementById('landing-signup-btn');
+          if (signupBtn) signupBtn.classList.add('hidden');
+        } else {
+          currentUser = null;
+          authOverlay.classList.remove('hidden');
+          navAuthState.innerHTML = `
+            <button class="btn btn-outline" onclick="openAuthModal('login')">Sign In</button>
+            <button class="btn btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
+          `;
+          showAppSection(uploadSection);
+        }
+      } catch (err) {
+        console.error('Auth check failed', err);
+      }
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        checkAuthStatus();
+        resetTool();
+      } catch (err) {}
+    }
+
+    function showAlert(msg, isError) {
+      authAlert.className = `alert ${isError ? 'alert-error' : 'alert-success'}`;
+      authAlert.innerHTML = msg;
+      authAlert.classList.remove('hidden');
+    }
+
+    // Modal behavior
+    function openAuthModal(type) {
+      authAlert.classList.add('hidden');
+      if (type === 'login') {
+        authTitle.innerText = "Welcome Back";
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        forgotForm.classList.add('hidden');
+      } else if (type === 'signup') {
+        authTitle.innerText = "Create Account";
+        signupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        forgotForm.classList.add('hidden');
+      } else if (type === 'forgot') {
+        authTitle.innerText = "Reset Password";
+        forgotForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        signupForm.classList.add('hidden');
+      }
+      authModal.classList.add('active');
+    }
+
+    function switchToSignup(e) { if(e) e.preventDefault(); openAuthModal('signup'); }
+    function switchToLogin(e) { if(e) e.preventDefault(); openAuthModal('login'); }
+    function switchToForgot(e) { if(e) e.preventDefault(); openAuthModal('forgot'); }
+    
+    // Expose to window for inline onclick handlers
+    window.switchToForgot = switchToForgot;
+    window.logout = logout;
+    window.openAuthModal = openAuthModal;
+    window.switchToSignup = switchToSignup;
+    window.switchToLogin = switchToLogin;
+    window.switchLoginType = switchLoginType;
+    window.switchSignupType = switchSignupType;
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      authModal.classList.remove('active');
+    });
+
+    // Form Submissions
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({identifier, password})
+        });
+        const data = await res.json();
+        if (res.ok) {
+          authModal.classList.remove('active');
+          checkAuthStatus();
+        } else {
+          showAlert(data.error || 'Login failed', true);
+        }
+      } catch (err) { showAlert('Network error', true); }
+    });
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value;
+      const identifier = document.getElementById('signup-identifier').value;
+      const password = document.getElementById('signup-password').value;
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({name, identifier, password})
+        });
+        const data = await res.json();
+        if (res.ok) {
+          authModal.classList.remove('active');
+          checkAuthStatus();
+        } else {
+          showAlert(data.error || 'Signup failed', true);
+        }
+      } catch (err) { showAlert('Network error', true); }
+    });
+
+    forgotForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('forgot-identifier').value;
+      const password = document.getElementById('forgot-password').value;
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({identifier, password})
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert('Password reset successfully! Please sign in.', false);
+          setTimeout(() => openAuthModal('login'), 2000);
+        } else {
+          showAlert(data.error || 'Failed to reset password', true);
+        }
+      } catch (err) { showAlert('Network error', true); }
+    });
+
+    // Tab switching Email/Phone
+    function switchLoginType(type) {
+      const tabs = loginForm.querySelectorAll('.tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      loginForm.querySelector(`.tab[data-type="${type}"]`).classList.add('active');
+      document.getElementById('login-identifier-label').innerText = type === 'email' ? 'Email Address' : 'Phone Number';
+      document.getElementById('login-identifier').placeholder = type === 'email' ? 'Enter your email' : 'Enter your phone number';
+      document.getElementById('login-identifier').type = type === 'email' ? 'email' : 'text';
+      currentInputTypeLogin = type;
+    }
+
+    function switchSignupType(type) {
+      const tabs = signupForm.querySelectorAll('.tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      signupForm.querySelector(`.tab[data-type="${type}"]`).classList.add('active');
+      document.getElementById('signup-identifier-label').innerText = type === 'email' ? 'Email Address' : 'Phone Number';
+      document.getElementById('signup-identifier').placeholder = type === 'email' ? 'Enter your email' : 'Enter your phone number';
+      document.getElementById('signup-identifier').type = type === 'email' ? 'email' : 'text';
+      currentInputTypeSignup = type;
+    }
+
+    // --- App Logic ---
+    let currentFiles = [];
+
+    function showAppSection(sectionToShow) {
+      [uploadSection, previewSection, loadingSection, resultSection, dashboardSection].forEach(sec => sec.classList.add("hidden"));
+      errorMsg.classList.add("hidden");
+      sectionToShow.classList.remove("hidden");
+    }
+
+    async function showDashboard() {
+      showAppSection(dashboardSection);
+      const grid = document.getElementById("history-grid");
+      const loading = document.getElementById("history-loading");
+      const empty = document.getElementById("history-empty");
+      
+      grid.innerHTML = "";
+      empty.classList.add('hidden');
+      loading.classList.remove('hidden');
+      
+      try {
+        const res = await fetch("/api/history");
+        if (res.status === 401) { checkAuthStatus(); return; }
+        const data = await res.json();
+        loading.classList.add('hidden');
+        
+        if (data.history && data.history.length > 0) {
+          data.history.forEach((h, i) => {
+            let kb_orig = h.original_size ? (h.original_size / 1024).toFixed(1) : 'Unknown';
+            let kb_proc = h.processed_size ? (h.processed_size / 1024).toFixed(1) : 'Unknown';
+            let ratio = h.original_size ? Math.round((1 - (h.processed_size / h.original_size)) * 100) : 0;
+            
+            let compressBadge = '';
+            if (ratio > 0) compressBadge = `<span style="background: rgba(16,185,129,0.15); color: #34d399; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 5px;">Saved ${ratio}%</span>`;
+            else if (ratio < 0) compressBadge = `<span style="background: rgba(239,68,68,0.15); color: #fca5a5; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 5px;">+${Math.abs(ratio)}% size</span>`;
+            
+            const card = document.createElement("div");
+            card.className = "result-card";
+            card.innerHTML = `
+              <img src="${h.processed_url}" alt="Historical" style="margin-bottom: 5px;">
+              <div class="result-stats" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; text-align: left; padding: 4px 6px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+                <div style="margin-bottom: 4px; display:flex; justify-content:space-between;"><span>Date:</span> <strong style="color:var(--text); font-size:11px;">${h.date}</strong></div>
+                <div style="margin-bottom: 4px; display:flex; justify-content:space-between;"><span>Filter:</span> <strong style="color:var(--primary);">${h.filter_applied.toUpperCase()}</strong></div>
+                <div style="margin-bottom: 4px; display:flex; justify-content:space-between;"><span>Format:</span> <strong style="color:var(--text);">${h.target_format}</strong></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span>Size:</span> 
+                  <span><strong style="color:var(--primary);">${kb_proc} KB</strong></span>
+                </div>
+                <div style="margin-top:4px; text-align:right;">${compressBadge}</div>
+              </div>
+              <div class="result-actions">
+                <a href="${h.processed_url}" download class="btn btn-primary" style="padding: 6px 10px; font-size: 11px;">Download</a>
+                <button class="btn btn-secondary copy-link-btn" data-url="${window.location.origin}${h.processed_url}" style="padding: 6px 10px; font-size: 11px;">Copy Link</button>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+          
+          grid.querySelectorAll('.copy-link-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              navigator.clipboard.writeText(e.target.dataset.url);
+              const oldText = e.target.innerText;
+              e.target.innerText = "Copied!";
+              setTimeout(() => e.target.innerText = oldText, 2000);
+            });
+          });
+        } else {
+          empty.classList.remove('hidden');
+        }
+      } catch (err) {
+        loading.classList.add('hidden');
+        empty.innerText = "Error loading history.";
+        empty.classList.remove('hidden');
+      }
+    }
+
+    function showAppError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove("hidden");
+      showAppSection(currentFiles.length ? previewSection : uploadSection);
+      errorMsg.classList.remove("hidden");
+    }
+
+    function resetTool() {
+      currentFiles = [];
+      fileInput.value = "";
+      document.getElementById('results-grid').innerHTML = "";
+      showAppSection(uploadSection);
+    }
+
+    // Filter Radio logic
+    document.querySelectorAll('input[name="filter"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const resizeDim = document.getElementById('resize-dimensions');
+        const sigInput = document.getElementById('signature-input');
+        
+        resizeDim.classList.add('hidden');
+        sigInput.classList.add('hidden');
+        
+        if (e.target.value === 'resize') resizeDim.classList.remove('hidden');
+        if (e.target.value === 'signature') sigInput.classList.remove('hidden');
+      });
+    });
+
+    // File Selection
+    const handleFileSelection = (files, append = false) => {
+      const validFiles = Array.from(files).filter(f => f.type.startsWith("image/"));
+      if (validFiles.length === 0 && !append) {
+        showAppError("Please select valid image files.");
+        return;
+      }
+      
+      let newTotal = append ? currentFiles.length + validFiles.length : validFiles.length;
+      if (newTotal > 100) {
+        showAppError("Maximum 100 images allowed at once.");
+        return;
+      }
+      
+      if (append) {
+        currentFiles = currentFiles.concat(validFiles);
+      } else {
+        currentFiles = validFiles;
+      }
+      
+      document.getElementById("file-count-text").innerText = `${currentFiles.length} image${currentFiles.length !== 1 ? 's' : ''} selected`;
+      if (currentFiles.length > 0) {
+        previewImg.src = URL.createObjectURL(currentFiles[0]);
+        showAppSection(previewSection);
+      }
+    };
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length) handleFileSelection(e.target.files, false);
+    });
+
+    const addMoreInput = document.getElementById("addMoreInput");
+    addMoreInput.addEventListener("change", (e) => {
+      if (e.target.files.length) handleFileSelection(e.target.files, true);
+      addMoreInput.value = ""; // Reset so same files can be re-selected
+    });
+
+    document.getElementById("cancel-preview-btn").addEventListener("click", resetTool);
+    document.getElementById("reset-btn").addEventListener("click", resetTool);
+
+    // Process API
+    document.getElementById("process-btn").addEventListener("click", async () => {
+      if (!currentUser) { openAuthModal('login'); return; }
+      if (currentFiles.length === 0) return;
+
+      const filterInput = document.querySelector('input[name="filter"]:checked');
+      const selectedFilter = filterInput ? filterInput.value : 'grayscale';
+      
+      const sigText = document.getElementById('signature-text').value;
+      const rw = document.getElementById('resize-width').value;
+      const rh = document.getElementById('resize-height').value;
+      const outFormat = document.getElementById('output-format').value;
+
+      if (selectedFilter === 'resize' && (!rw || !rh)) {
+          showAppError("Please enter both width and height for resize.");
+          return;
+      }
+
+      showAppSection(loadingSection);
+      const progressBar = document.getElementById("progress-bar-fill");
+      const progressText = document.getElementById("progress-text");
+      const resultsGrid = document.getElementById("results-grid");
+      resultsGrid.innerHTML = "";
+      
+      let successCount = 0;
+
+      for (let i = 0; i < currentFiles.length; i++) {
+        const file = currentFiles[i];
+        
+        progressText.innerText = `Processing ${i + 1} / ${currentFiles.length}...`;
+        progressBar.style.width = `${((i) / currentFiles.length) * 100}%`;
+
+        const data = new FormData();
+        data.append("image", file);
+        data.append("filter", selectedFilter);
+        if (outFormat !== 'original') data.append("target_format", outFormat);
+        if (selectedFilter === 'resize') { data.append("width", rw); data.append("height", rh); }
+        if (selectedFilter === 'signature') { data.append("signature_text", sigText); }
+
+        try {
+          const response = await fetch("/upload", { 
+            method: "POST", 
+            body: data,
+            headers: { 'Accept': 'application/json' }
+          });
+
+          if (!response.ok) {
+            if (response.status === 401) { checkAuthStatus(); return; }
+            throw new Error("Upload failed");
+          }
+
+          const result = await response.json();
+          if (result.success) {
+            successCount++;
+            
+            let originalUrl = URL.createObjectURL(file);
+            let kb_orig = (result.original_size / 1024).toFixed(1);
+            let kb_proc = (result.processed_size / 1024).toFixed(1);
+            let ratio = Math.round((1 - (result.processed_size / result.original_size)) * 100);
+            
+            let compressBadge = '';
+            if (ratio > 0) compressBadge = `<span style="background: rgba(16,185,129,0.15); color: #34d399; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 5px;">Saved ${ratio}%</span>`;
+            else if (ratio < 0) compressBadge = `<span style="background: rgba(239,68,68,0.15); color: #fca5a5; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 5px;">+${Math.abs(ratio)}% size</span>`;
+            
+            const card = document.createElement("div");
+            card.className = "result-card";
+            card.innerHTML = `
+              <div style="position: relative;">
+                <img src="${result.url}" id="img-${i}" alt="Processed" style="margin-bottom: 5px;">
+                <button class="undo-btn" title="Revert to Original" data-i="${i}" data-orig="${originalUrl}" data-proc="${result.url}" style="position: absolute; top:5px; right:5px; background: rgba(0,0,0,0.6); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 11px; backdrop-filter: blur(4px);">↺ Undo</button>
+              </div>
+              <div class="result-stats" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; text-align: left; padding: 4px 6px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+                <div style="margin-bottom: 4px; display:flex; justify-content:space-between;"><span>Format:</span> <strong style="color:var(--text);">${result.format}</strong></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span>Size:</span> 
+                  <span><strong style="color:var(--primary);">${kb_proc} KB</strong> <span style="font-size:10px;">(was ${kb_orig})</span></span>
+                </div>
+                <div style="margin-top:4px; text-align:right;">${compressBadge}</div>
+              </div>
+              <div class="result-actions">
+                <a href="${result.url}" id="dl-${i}" download class="btn btn-primary" style="padding: 6px 10px; font-size: 11px;">Download</a>
+                <button class="btn btn-secondary copy-link-btn" data-url="${window.location.origin}${result.url}" style="padding: 6px 10px; font-size: 11px;">Copy Link</button>
+              </div>
+            `;
+            resultsGrid.appendChild(card);
+          }
+        } catch (error) {
+          console.error(`Error processing ${file.name}:`, error);
+        }
+      }
+
+      progressBar.style.width = "100%";
+      progressText.innerText = `Finished! ${successCount} processed.`;
+      
+      // Bind copy link buttons
+      document.querySelectorAll('.copy-link-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          navigator.clipboard.writeText(e.target.dataset.url);
+          const oldText = e.target.innerText;
+          e.target.innerText = "Copied!";
+          setTimeout(() => e.target.innerText = oldText, 2000);
+        });
+      });
+      
+      // Bind undo buttons
+      document.querySelectorAll('.undo-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          let i = e.target.dataset.i;
+          let imgEl = document.getElementById(`img-${i}`);
+          let dlEl = document.getElementById(`dl-${i}`);
+          let isOriginal = imgEl.src === e.target.dataset.orig;
+          
+          if (isOriginal) {
+             imgEl.src = e.target.dataset.proc;
+             dlEl.href = e.target.dataset.proc;
+             e.target.innerText = "↺ Undo";
+             e.target.style.background = "rgba(0,0,0,0.6)";
+          } else {
+             imgEl.src = e.target.dataset.orig;
+             dlEl.href = e.target.dataset.orig;
+             e.target.innerText = "↻ Redo";
+             e.target.style.background = "rgba(16,185,129,0.8)";
+          }
+        });
+      });
+
+      showAppSection(resultSection);
+    });
+
+    // Drag and drop
+    const preventDefaults = (e) => { e.preventDefault(); e.stopPropagation(); };
+    ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
+      dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+    ["dragenter", "dragover"].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.add("highlight"), false);
+    });
+    ["dragleave", "drop"].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.remove("highlight"), false);
+    });
+    dropArea.addEventListener("drop", (e) => {
+      if (currentUser) handleFileSelection(e.dataTransfer.files, false);
+    }, false);
+
+    // Init
+    checkAuthStatus();
+  </script>
+</body>
+</html>

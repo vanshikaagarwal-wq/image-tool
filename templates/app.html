@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Tool Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Image Tool <span class="badge">Pro</span></h1>
+      <p>Enhance, filter, and transform your images instantly.</p>
+    </header>
+
+    <main>
+      <!-- Step 1: Upload -->
+      <div id="upload-section">
+        <div id="drop-area" class="drop-area">
+            <div class="upload-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <p>Drag & Drop your image here</p>
+            <span class="or-separator">or</span>
+            <label for="fileInput" class="custom-file-upload">Browse Files</label>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+      </div>
+
+      <!-- Step 2: Preview & Options -->
+      <div id="preview-section" class="hidden">
+        <h3>Preview & Options</h3>
+        <div class="image-wrapper">
+          <img id="preview-img" alt="Preview Image" />
+        </div>
+        
+        <div class="options-panel">
+          <p class="section-title">Select a Feature:</p>
+          <div class="filter-options">
+            <label class="radio-label">
+              <input type="radio" name="filter" value="grayscale" checked>
+              <span class="radio-btn">Grayscale</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="filter" value="blur">
+              <span class="radio-btn">Blur</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="filter" value="invert">
+              <span class="radio-btn">Invert</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="filter" value="contour">
+              <span class="radio-btn">Contour Outline</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="filter" value="resize">
+              <span class="radio-btn">Resize</span>
+            </label>
+          </div>
+          
+          <div id="resize-dimensions" class="hidden" style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
+            <input type="number" id="resize-width" placeholder="Width (px)" class="dimension-input" min="1">
+            <span style="align-self: center;">x</span>
+            <input type="number" id="resize-height" placeholder="Height (px)" class="dimension-input" min="1">
+          </div>
+        </div>
+        
+        <div class="actions">
+          <button type="button" id="process-btn" class="btn">Process Image</button>
+          <button type="button" id="cancel-preview-btn" class="btn secondary">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Loading -->
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p>Applying filter...</p>
+      </div>
+
+      <!-- Step 4: Result -->
+      <div id="result-section" class="hidden">
+        <h3>Result</h3>
+        <div class="image-wrapper">
+          <img id="result-img" alt="Processed Image" />
+        </div>
+        <div class="actions">
+          <a id="download-btn" href="#" download class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download
+          </a>
+          <button id="reset-btn" class="btn secondary">Start Over</button>
+        </div>
+      </div>
+
+      <!-- Error Message Box -->
+      <div id="error-message" class="hidden"></div>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Image Tool Pro. Built for perfection.</p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Sections
+      const uploadSection = document.getElementById("upload-section");
+      const previewSection = document.getElementById("preview-section");
+      const loadingSection = document.getElementById("loading");
+      const resultSection = document.getElementById("result-section");
+      
+      // Elements
+      const dropArea = document.getElementById("drop-area");
+      const fileInput = document.getElementById("fileInput");
+      const previewImg = document.getElementById("preview-img");
+      const resultImg = document.getElementById("result-img");
+      const downloadBtn = document.getElementById("download-btn");
+      const errorMsg = document.getElementById("error-message");
+      
+      const filterRadios = document.querySelectorAll('input[name="filter"]');
+      const resizeOptions = document.getElementById('resize-dimensions');
+      const resizeWidth = document.getElementById('resize-width');
+      const resizeHeight = document.getElementById('resize-height');
+
+      filterRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          if (e.target.value === 'resize') {
+            resizeOptions.classList.remove('hidden');
+          } else {
+            resizeOptions.classList.add('hidden');
+          }
+        });
+      });
+      
+      // Buttons
+      const processBtn = document.getElementById("process-btn");
+      const cancelPreviewBtn = document.getElementById("cancel-preview-btn");
+      const resetBtn = document.getElementById("reset-btn");
+
+      let currentFile = null;
+
+      const showSection = (sectionToShow) => {
+        [uploadSection, previewSection, loadingSection, resultSection].forEach(sec => sec.classList.add("hidden"));
+        errorMsg.classList.add("hidden");
+        sectionToShow.classList.remove("hidden");
+      };
+
+      const handleFileSelection = (file) => {
+        if (!file || !file.type.startsWith("image/")) {
+          showError("Please select a valid image file.");
+          return;
+        }
+        
+        currentFile = file;
+        const objectUrl = URL.createObjectURL(file);
+        previewImg.src = objectUrl;
+        
+        showSection(previewSection);
+      };
+
+      const processImage = async (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (!currentFile) return;
+
+        showSection(loadingSection);
+
+        // Get selected filter
+        const filterInput = document.querySelector('input[name="filter"]:checked');
+        const selectedFilter = filterInput ? filterInput.value : 'grayscale';
+
+        const data = new FormData();
+        data.append("image", currentFile);
+        data.append("filter", selectedFilter);
+        
+        if (selectedFilter === 'resize') {
+            if (!resizeWidth.value || !resizeHeight.value) {
+                showError("Please enter both width and height for resizing.");
+                loadingSection.classList.add("hidden");
+                return;
+            }
+            data.append("width", resizeWidth.value);
+            data.append("height", resizeHeight.value);
+        }
+
+        try {
+          const response = await fetch("http://127.0.0.1:5000/upload", {
+            method: "POST",
+            body: data,
+          });
+
+          if (!response.ok) {
+            let errorText = "Upload failed (" + response.status + " " + response.statusText + ")";
+            try {
+              const text = await response.text();
+              try {
+                const errJSON = JSON.parse(text);
+                errorText = errJSON.error || errorText;
+              } catch (jsonErr) {}
+            } catch (textErr) {}
+            
+            throw new Error(errorText);
+          }
+
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+
+          downloadBtn.href = url;
+          downloadBtn.download = "processed_" + currentFile.name;
+          
+          resultImg.src = url;
+          showSection(resultSection);
+        } catch (error) {
+          showError(error.message);
+        }
+      };
+
+      const showError = (msg) => {
+        errorMsg.textContent = msg;
+        errorMsg.classList.remove("hidden");
+        // Rollback to previous valid section with the error below it
+        if(currentFile) {
+            showSection(previewSection);
+            errorMsg.classList.remove("hidden"); // ensure it is removed after showSection hides it
+        } else {
+            showSection(uploadSection);
+            errorMsg.classList.remove("hidden");
+        }
+      };
+
+      // Events
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length) handleFileSelection(e.target.files[0]);
+      });
+
+      processBtn.addEventListener("click", processImage);
+
+      const cancelOrReset = () => {
+        currentFile = null;
+        fileInput.value = "";
+        showSection(uploadSection);
+      };
+
+      cancelPreviewBtn.addEventListener("click", cancelOrReset);
+      resetBtn.addEventListener("click", cancelOrReset);
+
+      // Drag and drop setup
+      ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ["dragenter", "dragover"].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.add("highlight"), false);
+      });
+
+      ["dragleave", "drop"].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.remove("highlight"), false);
+      });
+
+      dropArea.addEventListener("drop", (e) => {
+        const file = e.dataTransfer.files[0];
+        handleFileSelection(file);
+      }, false);
+    });
+  </script>
+</body>
+</html>
